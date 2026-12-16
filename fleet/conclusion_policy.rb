@@ -110,8 +110,8 @@ class ConclusionPolicy
   def validate_pinprick_job(job_id, job)
     require_value(job["continue-on-error"] != true, "#{job_id} must not continue on error")
     uses = job["uses"].to_s
-    # Temporary compatibility guard: relax this when the fleet-pinned Pinprick
-    # can distinguish jobs.<id>.uses local workflows from step-level actions.
+    # Only the SHA-pinned fleet audit is admitted. A repository-local reusable
+    # workflow is rejected: Fleet has no local-audit contract to hold it to.
     workflow = %r{\A(?i:starhaven-io/\.github)/\.github/workflows/reusable-pinprick-audit\.yml@[0-9a-fA-F]{40}\z}
     require_value(uses.match?(workflow),
                   "#{job_id} must call the fleet pinprick audit")
