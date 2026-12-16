@@ -16,5 +16,22 @@
     "dtrace-provider": false,
     "protobufjs": false,
     "re2": false
+  },
+  "overrides": {
+    "@yarnpkg/core": {
+      "tar": "8.1.5"
+    },
+    "cacache": {
+      "glob": "14.0.8"
+    },
+    "css-select": {
+      "css-what": "8.1.0"
+    },
+    "node-gyp": {
+      "tar": "8.1.5"
+    },
+    "rimraf": {
+      "glob": "14.0.8"
+    }
   }
 }
