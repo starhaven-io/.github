@@ -8,8 +8,8 @@
     "node": "^24.15.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "renovate": "45.12.1"
+    "@biomejs/biome": "2.6.10",
+    "renovate": "45.23.2"
   },
   "allowScripts": {
     "core-js-pure": false,
