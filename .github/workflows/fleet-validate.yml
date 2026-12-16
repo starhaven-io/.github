@@ -32,7 +32,6 @@ jobs:
           bundler-cache: true
 
       - name: Set up Node for Renovate validation
-        # Held at v6 until pinprick's source scan covers setup-node v7.
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
