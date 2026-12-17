@@ -9,7 +9,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "renovate": "45.23.2"
+    "renovate": "45.25.3"
   },
   "allowScripts": {
     "core-js-pure": false,
