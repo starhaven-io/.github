@@ -78,7 +78,7 @@ jobs:
     name: Fleet guard
     permissions:
       contents: read
-    uses: starhaven-io/.github/.github/workflows/reusable-fleet-guard.yml@b80617628436f544d9ded1f4b587bfaad7d596dc # v2026.12.19.1
+    uses: starhaven-io/.github/.github/workflows/reusable-fleet-guard.yml@30f916899e1ba3345d5c361d375a3441319ad97b # v2026.12.21.1
     with:
       repo-name: ${{ github.event.repository.name }}
 
@@ -104,7 +104,7 @@ jobs:
     permissions:
       contents: read
       security-events: write # required for pinprick SARIF upload on same-repository changes
-    uses: starhaven-io/.github/.github/workflows/reusable-pinprick-audit.yml@b80617628436f544d9ded1f4b587bfaad7d596dc # v2026.12.19.1
+    uses: starhaven-io/.github/.github/workflows/reusable-pinprick-audit.yml@30f916899e1ba3345d5c361d375a3441319ad97b # v2026.12.21.1
     with:
       advanced-security: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
       fail-on-findings: true
