@@ -41,7 +41,10 @@ jobs:
           if [[ "${AUTHOR}" == "starhaven-bot[bot]" && "${HEAD_REF}" == fleet-sync-* &&
             "${HEAD_REPOSITORY}" == "${GITHUB_REPOSITORY}" ]]; then
             echo "mode=sync" >> "${GITHUB_OUTPUT}"
-          elif [[ "${ACTOR}" == "dependabot[bot]" ]]; then
+          # The actor is whoever triggered the latest event, so a pull request from
+          # a fork can run with Dependabot as its actor.
+          elif [[ "${ACTOR}" == "dependabot[bot]" && "${AUTHOR}" == "dependabot[bot]" &&
+            "${HEAD_REPOSITORY}" == "${GITHUB_REPOSITORY}" ]]; then
             echo "mode=exempt" >> "${GITHUB_OUTPUT}"
           else
             echo "mode=guard" >> "${GITHUB_OUTPUT}"

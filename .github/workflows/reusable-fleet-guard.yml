@@ -35,7 +35,10 @@ jobs:
             ( "${GITHUB_REPOSITORY}" != "starhaven-io/.github" ||
               ( "${ACTOR}" == "starhaven-bot[bot]" && "${TRIGGERING_ACTOR}" == "starhaven-bot[bot]" ) ) ]]; then
             echo "exempt=true" >> "${GITHUB_OUTPUT}"
-          elif [[ "${ACTOR}" == "dependabot[bot]" ]]; then
+          # The actor is whoever triggered the latest event, so a pull request from
+          # a fork can run with Dependabot as its actor.
+          elif [[ "${ACTOR}" == "dependabot[bot]" && "${AUTHOR}" == "dependabot[bot]" &&
+            "${HEAD_REPOSITORY}" == "${GITHUB_REPOSITORY}" ]]; then
             echo "exempt=true" >> "${GITHUB_OUTPUT}"
           else
             echo "exempt=false" >> "${GITHUB_OUTPUT}"

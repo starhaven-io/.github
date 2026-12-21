@@ -23,6 +23,7 @@ class ReusableGuardWorkflowTest < Minitest::Test
     assert_equal "${{ github.event.pull_request.head.repo.full_name }}", step.fetch("env").fetch("HEAD_REPOSITORY")
     assert_equal "${{ github.triggering_actor }}", step.fetch("env").fetch("TRIGGERING_ACTOR")
     bot = "starhaven-bot[bot]"
+    dependabot = "dependabot[bot]"
     consumer = "starhaven-io/midden"
     hub = "starhaven-io/.github"
     branch = "fleet-sync-v2026.10.03.2"
@@ -31,7 +32,12 @@ class ReusableGuardWorkflowTest < Minitest::Test
       [bot, "feature", consumer, bot, bot, consumer, false],
       [bot, branch, "fork/midden", bot, bot, consumer, false],
       ["maintainer", branch, consumer, bot, bot, consumer, false],
-      ["dependabot[bot]", "dependabot/ruby", consumer, "dependabot[bot]", "dependabot[bot]", consumer, true],
+      [dependabot, "dependabot/ruby", consumer, dependabot, dependabot, consumer, true],
+      [dependabot, "dependabot/ruby", hub, dependabot, dependabot, hub, true],
+      [dependabot, "dependabot/ruby", consumer, "maintainer", "maintainer", consumer, false],
+      [dependabot, "dependabot/ruby", "fork/midden", dependabot, dependabot, consumer, false],
+      ["outsider", "dependabot/ruby", consumer, dependabot, dependabot, consumer, false],
+      ["outsider", "dependabot/ruby", "fork/midden", dependabot, dependabot, consumer, false],
       [bot, branch, hub, bot, bot, hub, true],
       [bot, branch, hub, "maintainer", bot, hub, false],
       [bot, branch, hub, bot, "maintainer", hub, false]
