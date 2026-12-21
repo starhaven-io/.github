@@ -98,10 +98,19 @@ class FleetGuardRequiredWorkflowTest < Minitest::Test
   end
 
   def test_exempts_only_dependabot
-    assert_equal "exempt", mode(author: "dependabot[bot]", head_ref: "dependabot/npm", actor: "dependabot[bot]")
-    ["dependabot", "dependabot[bot]x", "x-dependabot[bot]", BOT, "human-maintainer", ""].each do |actor|
-      assert_equal "guard", mode(author: "human-maintainer", head_ref: "feature", actor:),
-                   "#{actor.inspect} must not be exempt"
+    dependabot = "dependabot[bot]"
+    branch = "dependabot/npm"
+    assert_equal "exempt", mode(author: dependabot, head_ref: branch)
+    assert_equal "guard", mode(author: dependabot, head_ref: branch, actor: "human-maintainer")
+    assert_equal "guard", mode(author: dependabot, head_ref: branch, head_repository: "someone/.github")
+    assert_equal "guard", mode(author: "outsider", head_ref: branch, actor: dependabot)
+    assert_equal "guard", mode(author: "outsider", head_ref: branch, actor: dependabot,
+                               head_repository: "someone/.github")
+    ["dependabot", "dependabot[bot]x", "x-dependabot[bot]", BOT, "human-maintainer", ""].each do |login|
+      assert_equal "guard", mode(author: dependabot, head_ref: branch, actor: login),
+                   "actor #{login.inspect} must not be exempt"
+      assert_equal "guard", mode(author: login, head_ref: branch, actor: dependabot),
+                   "author #{login.inspect} must not be exempt"
     end
   end
 
