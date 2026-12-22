@@ -58,6 +58,13 @@ const cases = [
     newUrl: 'https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.10.0/cargo-llvm-cov-x86_64-unknown-linux-musl.tar.gz',
     comment: '# Preserve this explanation about v0.9.1.',
   },
+  {
+    packageName: 'jedisct1/minisign', name: 'MINISIGN', oldTag: '2.0.1', newTag: '2.1',
+    bounded: true,
+    oldUrl: 'https://github.com/jedisct1/minisign/releases/download/2.0.1/minisign-2.0.1-linux.tar.gz',
+    newUrl: 'https://github.com/jedisct1/minisign/releases/download/2.1/minisign-2.1-linux.tar.gz',
+    comment: '# Preserve this explanation about 2.0.1.',
+  },
 ];
 const localDir = await mkdtemp(join(tmpdir(), 'fleet-renovate-update-'));
 GlobalConfig.set({ localDir });
@@ -232,7 +239,7 @@ jobs:
           curl --output "\${archive}" "${url}"
 `;
     const linuxStep = step(oldDigest, fixture.oldUrl);
-    const macStep = step(otherDigest, fixture.oldUrl.replace('x86_64-unknown-linux-musl', 'aarch64-apple-darwin'));
+    const macStep = step(otherDigest, fixture.oldUrl.replace(/(x86_64-unknown-)?linux(-musl)?(?=\.tar\.gz$)/, 'aarch64-apple-darwin'));
     const missingStep = step(otherDigest, 'https://example.invalid/no-tool-download');
     for (const [name, prefix] of [
       ['other-platform-job', `  macos:
