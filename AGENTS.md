@@ -122,18 +122,19 @@ thin callers: `reusable-cask-checks.yml`, `reusable-codeql.yml`,
 `renovate-config.json` is the estate's shared Renovate policy for tool pins that
 no Dependabot ecosystem owns: `.ruby-version`, the `rust-toolchain` channel,
 and `custom.regex` matches for `cargo install` pins, the Vale, lychee, typos,
-cargo-deny, cargo-nextest, and cargo-llvm-cov release/SHA-256 pairs,
+minisign, cargo-deny, cargo-nextest, and cargo-llvm-cov release/SHA-256 pairs,
 `TOFU_VERSION`, and the version/digest pair in `ZIZMOR_IMAGE`. Dependabot
 keeps every ecosystem declared by each consumer's fleet-rendered
 `.github/dependabot.yml`. Do not add a manager here that duplicates one of those
 ecosystems.
 
-The typos and Cargo tool archive managers expect the canonical two-space YAML
-layout, with step fields indented eight spaces and the tool-specific
-`*_SHA256` last in step-local `env`, immediately before `run: |`. Keep each
-literal URL in that step so separate downloads cannot share a checksum. These
-managers cover the x86-64 Linux musl archives; add explicit platform coverage
-before using another archive.
+The typos, minisign, and Cargo tool archive managers expect the canonical
+two-space YAML layout, with step fields indented eight spaces and the
+tool-specific `*_SHA256` last in step-local `env`, immediately before
+`run: |`. Keep each literal URL in that step so separate downloads cannot
+share a checksum. These managers cover the x86-64 Linux musl archives and
+minisign's combined Linux archive; add explicit platform coverage before using
+another archive.
 
 cargo-deny uses a custom datasource that selects the exact Linux archive's
 GitHub API digest. Its upstream checksum sidecars contain only a hash; the

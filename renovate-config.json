@@ -232,6 +232,21 @@
     },
     {
       "customType": "regex",
+      "description": "Update minisign's Linux archive SHA-256 and literal URL within one conventionally indented workflow step.",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\r?\\n)          MINISIGN_SHA256:[ \\t]*\"(?<currentDigest>[a-f0-9]{64})\"[ \\t]*(?:#[^\\r\\n]*)?\\r?\\n        run:[ \\t]*\\|[-+]?[ \\t]*(?:#[^\\r\\n]*)?\\r?\\n(?: {10}[^\\r\\n]*\\r?\\n|[ \\t]*\\r?\\n)*? {10}[^\\r\\n]*?https://github\\.com/jedisct1/minisign/releases/download/(?<currentValue>\\d+(?:\\.\\d+){1,2})/minisign-\\d+(?:\\.\\d+){1,2}-linux\\.tar\\.gz"
+      ],
+      "depNameTemplate": "minisign",
+      "packageNameTemplate": "jedisct1/minisign",
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "semver-coerced",
+      "autoReplaceStringTemplate": "{{#if newDigest}}{{{replace currentDigest newDigest (replace 'https://github[.]com/jedisct1/minisign/releases/download/.*$' '' replaceString)}}}{{else}}{{{replace 'https://github[.]com/jedisct1/minisign/releases/download/.*$' '' replaceString}}}{{/if}}https://github.com/jedisct1/minisign/releases/download/{{{newValue}}}/minisign-{{{newValue}}}-linux.tar.gz"
+    },
+    {
+      "customType": "regex",
       "description": "Update the strict workflow audit container version and digest together.",
       "managerFilePatterns": [
         "/^\\.github/workflows/[^/]+\\.ya?ml$/"
