@@ -115,8 +115,8 @@ jobs:
     if: needs.changes.outputs.audit == 'true'
     permissions:
       contents: read
-    # The local form runs the PR's own canon; the pull_request token cannot
-    # upload SARIF, so the audit gates directly instead.
+    # The local form runs the PR's own canon. Gating directly instead of
+    # uploading SARIF keeps this job read-only.
     uses: $/.github/workflows/reusable-zizmor.yml
     with:
       advanced-security: false
