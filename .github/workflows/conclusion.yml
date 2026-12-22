@@ -86,7 +86,6 @@ jobs:
     name: Conventional commits
     permissions:
       contents: read
-      pull-requests: read # required to read PR titles
     uses: $/.github/workflows/reusable-conventional-commits.yml
 
   fleet:
