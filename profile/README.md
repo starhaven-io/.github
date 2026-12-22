@@ -46,7 +46,7 @@ Tracks trusted publishing adoption across package registries using provenance ac
 
 ## Distribution
 
-The [starhaven-io Homebrew tap](https://github.com/starhaven-io/homebrew-tap) publishes casks for Starhaven tools that are not available directly from Homebrew/core or Homebrew/cask.
+The [starhaven-io Homebrew tap](https://github.com/starhaven-io/homebrew-tap) publishes casks for Starhaven tools. Brewy is also available from Homebrew/cask.
 
 ```sh
 brew tap starhaven-io/tap

@@ -499,7 +499,7 @@ surface where it executes. The shared job bodies live in this hub:
 - `reusable-fleet-guard.yml`
 - `reusable-cask-checks.yml`
 
-Pinprick and Midden scan Actions and Rust with `build-mode: none` on
+Pinprick and Midden scan Actions, Ruby, and Rust with `build-mode: none` on
 `ubuntu-24.04`, whose full runner image provides Cargo and rustup. Rust's
 [no-build extraction](https://docs.github.com/en/code-security/reference/code-scanning/codeql/build-options-for-compiled-languages#building-rust)
 still runs build scripts and compiles procedural macros. Their push filters
@@ -716,8 +716,8 @@ delivery instead: `<version>` must be the release that hub `main` names and
 authenticates, and the head tree must equal, path for path and mode for mode,
 what the current-main preflight, tagged renderer and current-main postflight produce from the
 pull request's merge base. Every other pull request, including a bot commit
-pushed onto another branch, faces the normal guard. A compromised sync App can
-therefore deliver only released canon through sync branches. Repository-owned
+pushed onto another branch, faces the normal guard. Sync branches can
+therefore deliver only released canon. Repository-owned
 content in other bot pull requests still depends on each repository's merge
 policy. The hub is outside this organization-required consumer guard; its
 in-tree sync exemption additionally requires both the event actor and rerun
@@ -740,9 +740,8 @@ actor to be Starhaven Bot.
   commits and required-check-gated PRs, but a compromised hub workflow must not
   be treated as contained by SHA pins alone.
 - Sync-delivery containment is anchored on hub `main`: the required guard
-  trusts only the release that hub `main` authenticates. That anchor holds
-  against a compromised sync App only while merging into hub `main` requires an
-  approval the App cannot supply.
+  trusts only the release that hub `main` authenticates. Merging into hub
+  `main` requires no approval, so this does not contain a compromised sync App.
 - The org Actions policy implicitly allows same-org actions and reusable
   workflows; the explicit allowlist is reserved for third-party trust grants.
 - The org-ruleset required workflows (`dco-required.yml` and
