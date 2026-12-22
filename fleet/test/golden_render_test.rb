@@ -125,10 +125,32 @@ module GoldenHelpers
 
     return unless File.exist?(File.join(ROOT, "fleet/repos/#{name}.yml"))
 
-    Array((repo_config(name)["params"] || {}).dig("npm-policy", "projects")).each do |project|
+    params = repo_config(name)["params"] || {}
+    Array(params.dig("npm-policy", "projects")).each do |project|
       FileUtils.mkdir_p(File.join(repo_root, project))
       File.write(File.join(repo_root, project, ".npmrc"), "# fleet:block npm-policy\n# fleet:end\n")
     end
+    return unless params.dig("pinprick-audit", "pull-request") == false
+
+    write_conclusion_gate(repo_root, params.fetch("conclusion"))
+  end
+
+  # Retiring a standalone audit requires the gate that replaces it.
+  def write_conclusion_gate(repo_root, contract)
+    needs = contract.fetch("audit-jobs")
+    jobs = needs.to_h do |job|
+      [job, { "uses" => "starhaven-io/.github/.github/workflows/reusable-pinprick-audit.yml@#{"0" * 40}",
+              "with" => { "fail-on-findings" => true } }]
+    end
+    [*contract.fetch("intermediate-aggregates", []), "conclusion"].each do |job|
+      jobs[job] = { "name" => job, "needs" => needs, "if" => "always()",
+                    "env" => needs.to_h { |need| [need, "${{ needs.#{need}.result }}"] } }
+      needs = [job]
+    end
+    contract.fetch("noncritical-jobs", {}).each_key { |job| jobs[job] = { "needs" => "conclusion" } }
+    path = File.join(repo_root, contract.fetch("workflow"))
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, YAML.dump("on" => "pull_request", "jobs" => jobs))
   end
 end
 
@@ -208,6 +230,9 @@ class GoldenRenderTest < Minitest::Test
     assert status.success?, "render is not idempotent for #{name}:\n#{output}"
 
     config = repo_config(name)
+    # The gate is a repo-owned input, so it is not part of the rendered output.
+    gate = params(config).dig("conclusion", "workflow")
+    FileUtils.rm_f(File.join(repo_root, gate)) if gate
     assert_includes %w[public private], config.fetch("visibility")
     assert_rendered_inventory(repo_root, name, config)
     assert_workflow_shapes(repo_root, name, config)
