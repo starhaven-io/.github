@@ -317,6 +317,7 @@ jobs:
           FLEET_VERSION="$(cat ../release/fleet/VERSION)"
           TITLE="chore(fleet): sync managed surfaces ${FLEET_VERSION}"
           BRANCH="fleet-sync-${FLEET_VERSION}"
+          STAGING_BRANCH="fleet-staging"
           BOT_USER="${APP_SLUG}[bot]"
           BOT_ID=$(gh api "/users/${BOT_USER}" --jq .id)
           BOT_EMAIL="${BOT_ID}+${BOT_USER}@users.noreply.github.com"
@@ -391,7 +392,7 @@ jobs:
           # shellcheck disable=SC2016 # jq variables are intentionally literal to the shell.
           jq -n \
             --arg repo "${REPOSITORY}" \
-            --arg branch "${BRANCH}" \
+            --arg branch "${STAGING_BRANCH}" \
             --arg title "${TITLE}" \
             --arg body "${COMMIT_BODY}" \
             --arg head "${BASE_SHA}" \
@@ -408,20 +409,29 @@ jobs:
               }
             }' > "${COMMIT_REQUEST}"
 
-          if gh api "repos/${REPOSITORY}/git/ref/heads/${BRANCH}" >/dev/null 2>&1; then
-            gh api "repos/${REPOSITORY}/git/refs/heads/${BRANCH}" \
-              -X PATCH \
-              -f "sha=${BASE_SHA}" \
-              -F force=true
-          else
-            gh api "repos/${REPOSITORY}/git/refs" \
-              -X POST \
-              -f "ref=refs/heads/${BRANCH}" \
-              -f "sha=${BASE_SHA}"
-          fi
+          point_branch() {
+            local branch=$1 sha=$2
+            if gh api "repos/${REPOSITORY}/git/ref/heads/${branch}" >/dev/null 2>&1; then
+              gh api "repos/${REPOSITORY}/git/refs/heads/${branch}" \
+                -X PATCH \
+                -f "sha=${sha}" \
+                -F force=true
+            else
+              gh api "repos/${REPOSITORY}/git/refs" \
+                -X POST \
+                -f "ref=refs/heads/${branch}" \
+                -f "sha=${sha}"
+            fi
+          }
 
+          # GitHub closes a pull request whose branch matches its base, so commit
+          # on a staging branch and move the sync branch straight to the result.
+          trap 'gh api "repos/${REPOSITORY}/git/refs/heads/${STAGING_BRANCH}" -X DELETE ||
+            echo "::warning::could not delete ${STAGING_BRANCH}"' EXIT
+          point_branch "${STAGING_BRANCH}" "${BASE_SHA}"
           gh api graphql --input "${COMMIT_REQUEST}" > "${COMMIT_RESPONSE}"
           COMMIT_OID=$(jq -er '.data.createCommitOnBranch.commit.oid' "${COMMIT_RESPONSE}")
+          point_branch "${BRANCH}" "${COMMIT_OID}"
 
           OPEN_PR=$(verified_pull optional)
 
