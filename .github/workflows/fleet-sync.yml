@@ -83,7 +83,9 @@ jobs:
           MAIN_SHA: ${{ steps.release.outputs.main-sha }}
           SELECTED_REPO: ${{ github.event.client_payload.repo || '' }}
         run: |
-          ruby -ryaml -rjson -e '
+          ruby -ryaml -e '
+            require "json"
+
             data = YAML.safe_load(File.read("release/fleet/repos.yml"), permitted_classes: [], aliases: false)
             repos = data.fetch("repos")
             selected = ENV.fetch("SELECTED_REPO", "")
@@ -368,7 +370,9 @@ jobs:
           # shellcheck disable=SC2016 # Ruby interpolation is intentionally literal to the shell.
           FILE_CHANGES_PATH="${RUNNER_TEMP}/fleet-file-changes.json"
           COMMIT_REQUEST="${RUNNER_TEMP}/fleet-commit-request.json"
-          ruby -rjson -e '
+          ruby -e '
+            require "json"
+
             paths = File.binread("../changed-files.nul").split("\0").reject(&:empty?)
             additions = []
             deletions = []
